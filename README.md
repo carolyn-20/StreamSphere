@@ -33,6 +33,8 @@ Seed content is initialized by `api/src/db/init.sql`. Sample MP4 is included at 
 2. Review the services and create the Blueprint. Render builds the web UI, API, processing service, and PostgreSQL database. The web UI, API, and database use free plans; the private processing service uses the Starter plan and may incur charges.
 3. The API initializes the schema and demo catalog on startup. The web UI receives the API URL from the API service automatically.
 
+For manually configured native Python services, `.python-version` selects Python 3.12, which has prebuilt wheels for the pinned Pydantic dependencies.
+
 Free web services may sleep when idle, and uploaded media is stored on ephemeral service storage; use persistent storage or object storage before relying on uploads.
 
 ## Functional modules
