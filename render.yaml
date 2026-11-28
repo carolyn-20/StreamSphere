@@ -2,6 +2,7 @@ services:
   - type: web
     name: streamsphere-api
     runtime: docker
+    plan: free
     dockerfilePath: ./api/Dockerfile
     dockerContext: ./api
     healthCheckPath: /api/health
@@ -25,6 +26,7 @@ services:
   - type: web
     name: streamsphere-web
     runtime: docker
+    plan: free
     dockerfilePath: ./web/Dockerfile
     dockerContext: ./web
     envVars:
@@ -37,6 +39,7 @@ services:
   - type: pserv
     name: streamsphere-processing
     runtime: docker
+    plan: starter
     dockerfilePath: ./processing/Dockerfile
     dockerContext: ./processing
 

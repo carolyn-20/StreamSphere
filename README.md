@@ -30,10 +30,10 @@ Seed content is initialized by `api/src/db/init.sql`. Sample MP4 is included at 
 
 ## Deploy to Render
 1. In Render, create a new Blueprint from this repository and select `render.yaml`.
-2. Review the services and create the Blueprint. Render builds the web UI, API, processing service, and PostgreSQL database.
+2. Review the services and create the Blueprint. Render builds the web UI, API, processing service, and PostgreSQL database. The web UI, API, and database use free plans; the private processing service uses the Starter plan and may incur charges.
 3. The API initializes the schema and demo catalog on startup. The web UI receives the API URL from the API service automatically.
 
-The blueprint uses free plans where available. Free services may sleep when idle, and uploaded media is stored on ephemeral service storage; use persistent storage or object storage before relying on uploads.
+Free web services may sleep when idle, and uploaded media is stored on ephemeral service storage; use persistent storage or object storage before relying on uploads.
 
 ## Functional modules
 Catalog/search/filter, content detail, HTML5 player, progress sync, playlists, account, subscriptions, admin content CRUD, upload validation, media processing jobs, recommendation endpoint, playback authorization, device/session limits, analytics, health/readiness, OpenAPI, Postman collection, CI workflow.
