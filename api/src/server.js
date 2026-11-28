@@ -42,6 +42,14 @@ app.get('/api/admin/audit',auth,roles('administrator'),asyncRoute(async(req,res)
 app.get('/api/recommendations/:userId',asyncRoute(async(req,res)=>{const r=await fetch(`${process.env.PROCESSING_URL||'http://processing:8001'}/recommendations/${req.params.userId}`);response(res,await r.json())}));
 app.get('/api/docs',(_req,res)=>res.redirect('/api/swagger'));const swagger=require('./openapi.json');app.use('/api/swagger',require('swagger-ui-express').serve,require('swagger-ui-express').setup(swagger));
 app.use((err,req,res,next)=>{console.error(JSON.stringify({requestId:req.requestId,error:err.message}));res.status(err.status||500).json({success:false,error:err.status?err.message:'Internal server error',requestId:req.requestId})});
-const server=app.listen(process.env.PORT||4000,()=>console.log('StreamSphere API listening'));
-(async()=>{try{const viewerHash=bcrypt.hashSync('Viewer123!',10),adminHash=bcrypt.hashSync('Admin123!',10);await query(`UPDATE users SET password_hash=$1 WHERE email='viewer@streamsphere.demo'`,[viewerHash]);await query(`UPDATE users SET password_hash=$1 WHERE email='admin@streamsphere.demo'`,[adminHash]);console.log('Demo accounts initialized');}catch(e){console.error('Demo account bootstrap failed',e.message)}})();
-process.on('SIGTERM',()=>server.close(()=>pool.end()));
+async function start(){
+  const sql=fs.readFileSync(path.join(__dirname,'db','init.sql'),'utf8');
+  await pool.query(sql);
+  const viewerHash=bcrypt.hashSync('Viewer123!',10),adminHash=bcrypt.hashSync('Admin123!',10);
+  await query(`UPDATE users SET password_hash=$1 WHERE email='viewer@streamsphere.demo'`,[viewerHash]);
+  await query(`UPDATE users SET password_hash=$1 WHERE email='admin@streamsphere.demo'`,[adminHash]);
+  const server=app.listen(process.env.PORT||4000,()=>console.log('StreamSphere API listening'));
+  const shutdown=()=>server.close(()=>pool.end());
+  process.on('SIGTERM',shutdown);process.on('SIGINT',shutdown);
+}
+start().catch(error=>{console.error('StreamSphere API startup failed:',error);process.exit(1)});

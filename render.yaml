@@ -1,0 +1,47 @@
+services:
+  - type: web
+    name: streamsphere-api
+    runtime: docker
+    dockerfilePath: ./api/Dockerfile
+    dockerContext: ./api
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: streamsphere-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PLAYBACK_SECRET
+        generateValue: true
+      - key: WEB_ORIGIN
+        fromService:
+          name: streamsphere-web
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: PROCESSING_URL
+        value: http://streamsphere-processing:8001
+
+  - type: web
+    name: streamsphere-web
+    runtime: docker
+    dockerfilePath: ./web/Dockerfile
+    dockerContext: ./web
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        fromService:
+          name: streamsphere-api
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+
+  - type: pserv
+    name: streamsphere-processing
+    runtime: docker
+    dockerfilePath: ./processing/Dockerfile
+    dockerContext: ./processing
+
+databases:
+  - name: streamsphere-db
+    plan: free
+    databaseName: streamsphere
+    user: streamsphere
