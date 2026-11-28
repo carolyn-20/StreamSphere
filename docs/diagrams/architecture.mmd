@@ -1,0 +1,11 @@
+flowchart TD
+  Viewer[Viewer / Admin] --> UI[Next.js Frontend]
+  UI --> API[Express REST API]
+  API --> DB[(PostgreSQL)]
+  API --> R[(Redis)]
+  API --> Storage[(Local media volume / object storage adapter)]
+  API --> Proc[FastAPI Processing / Recommendations]
+  Proc --> FF[FFprobe / FFmpeg]
+  Proc --> Storage
+  API --> Token[Signed playback token + session checks]
+  Token --> UI

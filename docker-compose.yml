@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-streamsphere}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-streamsphere_demo_password}
+      POSTGRES_DB: ${POSTGRES_DB:-streamsphere}
+    volumes: ["pgdata:/var/lib/postgresql/data", "./api/src/db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro"]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U streamsphere -d streamsphere"], interval: 5s, timeout: 5s, retries: 10}
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes: ["redisdata:/data"]
+    healthcheck: {test: ["CMD", "redis-cli", "ping"], interval: 5s, timeout: 3s, retries: 10}
+  api:
+    build: ./api
+    environment:
+      PORT: 4000
+      DATABASE_URL: ${DATABASE_URL:-postgres://streamsphere:streamsphere_demo_password@postgres:5432/streamsphere}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+      JWT_SECRET: ${JWT_SECRET:-local_demo_jwt_secret_change_me}
+      PLAYBACK_SECRET: ${PLAYBACK_SECRET:-local_demo_playback_secret_change_me}
+      PROCESSING_URL: http://processing:8001
+      WEB_ORIGIN: http://localhost:3000
+    volumes: ["media:/app/uploads"]
+    depends_on: {postgres: {condition: service_healthy}, redis: {condition: service_healthy}}
+    ports: ["4000:4000"]
+    healthcheck: {test: ["CMD", "node", "-e", "fetch('http://localhost:4000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"], interval: 10s, timeout: 5s, retries: 8}
+  processing:
+    build: ./processing
+    environment: {MEDIA_ROOT: /media, REDIS_URL: redis://redis:6379}
+    volumes: ["media:/media", "./assets:/samples:ro"]
+    depends_on: {redis: {condition: service_healthy}}
+    ports: ["8001:8001"]
+  web:
+    build: ./web
+    environment: {NEXT_PUBLIC_API_URL: http://localhost:4000/api}
+    depends_on: {api: {condition: service_healthy}}
+    ports: ["3000:3000"]
+volumes: {pgdata: {}, redisdata: {}, media: {}}
